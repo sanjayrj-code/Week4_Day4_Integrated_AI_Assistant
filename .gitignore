@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+data/uploads/*
+data/chroma/
+*.db
+.pytest_cache/
+.vscode/
