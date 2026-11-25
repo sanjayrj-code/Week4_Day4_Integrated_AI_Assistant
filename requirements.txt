@@ -1,9 +1,10 @@
+
 fastapi
 uvicorn
 python-multipart
 pymupdf
 python-docx
-chromadb
+chromadb==0.6.3
 sentence-transformers
 pydantic
 python-dotenv
