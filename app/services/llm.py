@@ -6,10 +6,7 @@ import requests
 from dotenv import load_dotenv
 
 from app.tools.crm import get_customer_details
-from app.tools.orders import (
-    get_order_status,
-    get_customer_orders
-)
+from app.tools.task4 import get_order_status, get_customer_orders
 
 load_dotenv()
 

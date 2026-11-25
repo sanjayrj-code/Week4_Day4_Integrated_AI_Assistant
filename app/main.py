@@ -1,9 +1,7 @@
 from fastapi import FastAPI
-from app.routers.mock_crm import router as crm_router
-
-from app.routers.documents import router as documents_router
-
-from app.routers.chat import router as chat_router
+from app.routers.task1 import router as documents_router
+from app.routers.task2 import router as chat_router
+from app.routers.task3 import router as crm_router
 
 app = FastAPI(
     title="Integrated AI Assistant",

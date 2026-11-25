@@ -1,7 +1,4 @@
-from app.tools.orders import (
-    get_order_status,
-    get_customer_orders
-)
+from app.tools.task4 import get_order_status, get_customer_orders
 
 print("\n--- TEST 1: GET ORDER STATUS ---")
 
