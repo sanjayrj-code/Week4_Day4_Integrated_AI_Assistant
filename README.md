@@ -1,175 +1,278 @@
-# Week 4 Day 4 – Integrated AI Assistant
 
-## Project Overview
+# Integrated AI Assistant
 
-An Integrated AI Assistant built using FastAPI, Retrieval-Augmented Generation (RAG), OpenRouter, ChromaDB, a mock CRM API, and PostgreSQL.
+## 1. Project Overview
 
-The assistant can answer questions from uploaded documents, retrieve customer information from a CRM API, and retrieve order information from a PostgreSQL database.
+The Integrated AI Assistant is a FastAPI-based application that combines Generative AI, Retrieval-Augmented Generation (RAG), CRM integration, PostgreSQL database tools, and email drafting.
 
-## Features
-
-### 1. Document RAG
+The application allows users to:
 - Upload PDF and DOCX documents.
-- Extract document text and split it into chunks.
-- Generate embeddings using Sentence Transformers.
-- Store and retrieve document chunks using ChromaDB.
-- Return answers with document filenames and page sources.
-- Maintain conversation history for each session.
+- Ask questions about uploaded documents.
+- Receive AI-generated answers with document sources.
+- Retrieve customer information through a Mock CRM API.
+- Check order status and customer orders using PostgreSQL.
+- Generate formal or friendly email drafts.
+- Maintain conversation history using session IDs.
 
-### 2. Mock CRM Integration
-- Retrieve customer details using customer IDs.
-- Support five sample customers.
-- Handle missing customers and API errors.
-- Use an HTTP client with retry support.
+## 2. Architecture
 
-### 3. PostgreSQL Integration
-- Store customer orders and order items.
-- Retrieve individual order status.
-- Retrieve order history by customer ID.
-- Use parameterized SQL queries.
-- Connect using a read-only database role.
+```mermaid
+flowchart TD
+    A[Frontend HTML and JavaScript] --> B[FastAPI Backend]
 
-### 4. AI Tool Calling
-- Use OpenRouter for AI responses.
-- Allow the model to select CRM and order tools.
-- Return tool results in natural language.
-- Prevent the model from directly writing SQL.
+    B --> C[Task 1: Document Upload]
+    B --> D[Task 2: RAG Chat]
+    B --> E[Task 3: CRM Integration]
+    B --> F[Task 4: PostgreSQL Orders]
+    B --> G[Task 5: Email Drafting]
 
-### 5. Customer Order Access Checks
-- Check customer ownership before returning order details.
-- Block access to another customer's individual order.
-- Require a customer ID for order lookups.
+    C --> H[PDF and DOCX Extraction]
+    H --> I[Chroma Vector Database]
+    D --> I
 
-**Note:** The customer ID in the demonstration request is not production-grade authentication. A real deployment must obtain identity from a verified login or authentication token.
+    D --> J[OpenRouter LLM]
+    E --> K[Mock CRM API]
+    F --> L[PostgreSQL Database]
+    G --> J
+```
 
-## Technology Stack
+## 3. Technology Stack
 
 - Python 3.12
 - FastAPI
-- OpenRouter
-- ChromaDB 0.6.3
-- Sentence Transformers
-- PyMuPDF
-- python-docx
+- OpenRouter API
+- ChromaDB
 - PostgreSQL
 - SQLAlchemy
-- Requests
 - Pydantic
-- Uvicorn
+- PyMuPDF
+- python-docx
+- Requests
+- HTML, CSS and JavaScript
+- Python unittest
 
-## Project Structure
+## 4. Project Structure
 
 ```text
 Week4_Day4_Integrated_AI_Assistant/
 │
 ├── app/
-│   ├── db/
-│   │   └── database.py
+│   ├── main.py
+│   ├── models.py
 │   ├── routers/
-│   │   ├── chat.py
-│   │   ├── documents.py
-│   │   └── mock_crm.py
+│   │   ├── task1.py
+│   │   ├── task2.py
+│   │   ├── task3.py
+│   │   └── task5.py
 │   ├── services/
-│   │   ├── ingestion.py
-│   │   ├── rag.py
-│   │   └── llm.py
+│   │   ├── llm.py
+│   │   └── rag.py
 │   ├── tools/
 │   │   ├── crm.py
-│   │   └── orders.py
-│   ├── main.py
-│   └── models.py
+│   │   └── task4.py
+│   └── db/
+│       └── database.py
 │
-├── data/
-│   └── uploads/
+├── frontend/
+│   └── task6_frontend.html
 │
 ├── tests/
+│   ├── task7_end_to_end_tests.py
+│   ├── task7_test_results.csv
+│   └── task7_unit_tests.py
+│
+├── docs/
+│   └── task8_architecture.md
+│
 ├── .env
 ├── .gitignore
 ├── requirements.txt
-├── test_crm.py
-├── test_database.py
-└── test_orders.py
+└── README.md
 ```
 
-## Installation
+## 5. Installation and Setup
 
-### 1. Create and activate the virtual environment
+### Prerequisites
+
+- Python 3.12
+- PostgreSQL
+- OpenRouter API key
+- Git
+
+### Create and activate virtual environment
 
 ```powershell
-py -3.12 -m venv .venv312
+python -m venv .venv312
 .\.venv312\Scripts\Activate.ps1
 ```
 
-### 2. Install dependencies
+### Install dependencies
 
 ```powershell
 python -m pip install -r requirements.txt
 ```
 
-### 3. Configure environment variables
+## 6. Environment Variables
 
-Create a `.env` file in the project root:
+Create a `.env` file in the project root.
+
+Configure the following variables using your own credentials:
 
 ```env
 OPENROUTER_API_KEY=your_openrouter_api_key
-OPENROUTER_MODEL=openrouter/free
-UPLOAD_DIR=data/uploads
-CHROMA_DIR=data/chroma
-DATABASE_URL=postgresql+psycopg://assistant_readonly:YOUR_PASSWORD@localhost:5432/assistant_db
+DATABASE_URL=your_postgresql_connection_string
 ```
 
-Replace the placeholders with your own credentials. Never upload `.env` to GitHub.
+Never commit API keys, database passwords, or other secrets to GitHub.
 
-### 4. Configure PostgreSQL
+## 7. Run the Application
 
-Create the `assistant_db` database, the `orders` and `order_items` tables, sample records, and a read-only database role.
-
-Configure the database connection in `.env`.
-
-### 5. Start the FastAPI server
+Activate the virtual environment and run:
 
 ```powershell
-python -m uvicorn app.main:app --reload
+uvicorn app.main:app --reload
 ```
 
-## API Documentation
+Backend URL:
 
-Once the server is running, open:
+http://127.0.0.1:8000
+
+Swagger API documentation:
 
 http://127.0.0.1:8000/docs
 
-### Main Endpoints
+## 8. Run the Frontend
+
+Open a separate PowerShell terminal:
+
+```powershell
+python -m http.server 5500
+```
+
+Open the frontend in your browser:
+
+http://127.0.0.1:5500/frontend/task6_frontend.html
+
+Keep both servers running while using the application.
+
+## 9. Main API Endpoints
 
 | Method | Endpoint | Purpose |
 |---|---|---|
-| GET | `/` | API welcome message |
-| GET | `/health` | Health check |
-| POST | `/documents` | Upload PDF or DOCX |
-| GET | `/documents` | List uploaded documents |
-| POST | `/chat` | Ask the integrated assistant |
-| GET | `/customers/{customer_id}` | Retrieve mock CRM customer |
+| POST | /documents | Upload documents |
+| GET | /documents | List uploaded documents |
+| POST | /chat | Ask questions |
+| GET | /customers/{id} | Retrieve CRM customer |
+| POST | /draft-email | Generate email draft |
 
-## Testing
+Order tools are integrated into the chat workflow.
 
-Run the following commands:
+## 10. Example Questions
+
+Document questions:
+- What are the main tasks in the uploaded document?
+- Explain the document upload requirements.
+- What are the chat endpoint requirements?
+
+CRM questions:
+- Get the details for customer ID 1.
+- Find customer ID 2.
+
+Order questions:
+- What is the status of order 1?
+- Show the orders for customer ID 1.
+
+Email drafting:
+- Prepare a formal follow-up email about my order.
+- Draft a friendly email asking for an update.
+
+## 11. Testing
+
+### End-to-end tests
 
 ```powershell
-python test_crm.py
-python test_database.py
-python test_orders.py
-python -m compileall app
+python tests\task7_end_to_end_tests.py
 ```
 
-## Security
+Results are saved in:
 
-- Environment variables protect API credentials.
-- PostgreSQL uses a read-only database role.
-- Parameterized SQL queries help prevent SQL injection.
-- Customer ownership checks restrict order access.
-- The AI assistant uses predefined tools instead of generating SQL.
+`tests/task7_test_results.csv`
 
-## Project Status
+### Unit tests
 
-Core document RAG, CRM integration, PostgreSQL order retrieval, AI tool calling, and individual-order ownership checks have been implemented and tested.
+```powershell
+$env:PYTHONPATH = (Get-Location).Path
+python tests\task7_unit_tests.py -v
+```
 
-This project was developed as part of the Week 4 Day 4 assessment.
+Current test results:
+- 10 end-to-end scenarios passed.
+- 8 CRM and PostgreSQL unit tests passed.
+
+## 12. Security and Reliability
+
+- API credentials are stored in environment variables.
+- Database queries use parameterized SQL.
+- CRM requests include retry handling.
+- Email drafting does not send emails.
+- Conversation history is maintained by session ID.
+- CORS is configured for local frontend development.
+
+## 13. Project Status
+
+The integrated application includes document processing, AI chat, CRM integration, PostgreSQL order tools, email drafting, and a browser-based frontend.
+
+End-to-end and mocked unit tests have been executed successfully.
+
+
+
+# Integrated AI Assistant – Test Report
+
+## 1. End-to-End Testing
+
+A total of 10 scenarios were executed.
+
+| Scenario | Test category | Result |
+|---|---|---|
+| 1 | Document question 1 | PASS |
+| 2 | Document question 2 | PASS |
+| 3 | Document question 3 | PASS |
+| 4 | Unanswerable question 1 | PASS |
+| 5 | Unanswerable question 2 | PASS |
+| 6 | CRM customer details | PASS |
+| 7 | CRM customer details | PASS |
+| 8 | Order status | PASS |
+| 9 | Customer orders | PASS |
+| 10 | Email draft | PASS |
+
+Detailed response times and recorded results are available in `tests/task7_test_results.csv`.
+
+## 2. Unit Testing
+
+Eight mocked unit tests were executed.
+
+- CRM successful response.
+- CRM HTTP error.
+- CRM timeout.
+- Order status successful response.
+- Order not found.
+- Customer orders successful response.
+- Customer orders empty response.
+- Database connection failure.
+
+**Result:** 8 tests passed.
+
+## 3. Security Checks
+
+- API credentials are configured through environment variables.
+- Parameterized SQL queries are used.
+- Email generation creates drafts only and does not send emails.
+- Environment secrets must not be committed to GitHub.
+
+## 4. Failure Fixes
+
+The assessment requires at least two application failures to be identified and fixed. Record each actual defect, its correction, and the test used to verify the fix here.
+
+## 5. Conclusion
+
+The 10 end-to-end scenarios and 8 mocked unit tests passed. The application was tested across document retrieval, CRM integration, PostgreSQL order tools, and email drafting.

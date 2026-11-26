@@ -1,0 +1,11 @@
+test_name,status,response_time_seconds,tools_used,http_status
+Document question 1,PASS,81.95,Document retrieval,200
+Document question 2,PASS,10.83,Document retrieval,200
+Document question 3,PASS,3.28,Document retrieval,200
+Unanswerable question 1,PASS,11.46,Document retrieval,200
+Unanswerable question 2,PASS,11.02,Document retrieval,200
+CRM test 1,PASS,12.31,Document retrieval,200
+CRM test 2,PASS,4.04,Document retrieval,200
+Order test 1,PASS,13.11,Document retrieval,200
+Order test 2,PASS,13.69,Document retrieval,200
+Email draft test,PASS,17.09,OpenRouter email generation,200

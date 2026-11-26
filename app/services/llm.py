@@ -210,3 +210,61 @@ def generate_answer(message, context, history=None, customer_id=None):
     final_message = call_openrouter(messages)
 
     return final_message["content"]
+
+
+
+def generate_email_draft(history, tone="formal"):
+
+    if not history:
+        raise ValueError("No conversation history found for this session.")
+
+    conversation = []
+
+    for item in history:
+        conversation.append({
+            "user": item["user"],
+            "assistant": item["assistant"]
+        })
+
+    messages = [
+        {
+            "role": "system",
+            "content": (
+                "You are a professional email writing assistant. "
+                "Create a polite email based on the supplied conversation. "
+                "Use the requested tone: formal or friendly. "
+                "Include a suitable subject and email body. "
+                "Include recipient details only if available in the conversation. "
+                "Do not invent names, email addresses, or facts. "
+                "Return ONLY valid JSON with two fields: "
+                "subject and body. Never send the email."
+            )
+        },
+        {
+            "role": "user",
+            "content": (
+                f"Tone: {tone}\n\n"
+                f"Conversation:\n{json.dumps(conversation)}"
+            )
+        }
+    ]
+
+    response = call_openrouter(messages)
+
+    content = response.get("content", "")
+
+    try:
+        draft = json.loads(content)
+    except json.JSONDecodeError:
+        raise ValueError("AI did not return valid JSON for the email draft.")
+
+    if not isinstance(draft, dict):
+        raise ValueError("Invalid email draft format.")
+
+    if not isinstance(draft.get("subject"), str) or not isinstance(draft.get("body"), str):
+        raise ValueError("Email draft must contain a subject and body.")
+
+    return {
+        "subject": draft["subject"],
+        "body": draft["body"]
+    }

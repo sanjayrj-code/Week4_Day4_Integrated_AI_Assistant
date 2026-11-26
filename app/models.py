@@ -11,3 +11,16 @@ class ChatRequest(BaseModel):
 class ChatResponse(BaseModel):
     answer: str
     sources: list[dict] = Field(default_factory=list)
+
+
+from typing import Literal
+
+
+class DraftEmailRequest(BaseModel):
+    session_id: str = Field(..., min_length=1)
+    tone: Literal["formal", "friendly"] = "formal"
+
+
+class DraftEmailResponse(BaseModel):
+    subject: str
+    body: str
